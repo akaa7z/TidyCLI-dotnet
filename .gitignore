@@ -1,0 +1,34 @@
+# =========================
+# .NET / C#
+# =========================
+
+# Compilación, binarios y publicación (las releases van a GitHub Releases)
+[Bb]in/
+[Oo]bj/
+publish/
+artifacts/
+*.exe
+*.dll
+*.pdb
+
+# Pruebas y cobertura
+[Tt]est[Rr]esult*/
+coverage*/
+*.trx
+*.coverage
+*.coveragexml
+
+# Estado local de usuario / IDE (.NET y Visual Studio)
+.vs/
+*.user
+*.userosscache
+*.suo
+*.sln.docstates
+
+# Paquetes NuGet locales, cachés y logs de MSBuild
+*.nupkg
+*.snupkg
+project.lock.json
+project.fragment.lock.json
+*.cache
+*.binlog
