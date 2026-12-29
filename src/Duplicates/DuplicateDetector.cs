@@ -11,12 +11,12 @@ public class DuplicateDetector
         List<FileIssue> issues = new List<FileIssue>();
         int skippedFiles = 0;
 
-        FilterFiles(directoryPath, files, ref skippedFiles);
+        FilterFiles(directoryPath, files, ref skippedFiles, issues);
 
         var sizeGroups = files.GroupBy(f => f.Length).Where(g => g.Count() > 1);
         foreach (var group in sizeGroups)
         {
-            Dictionary<string, List<FileInfo>> hashGroups = GroupByHash(group);
+            Dictionary<string, List<FileInfo>> hashGroups = GroupByHash(group, issues);
 
             foreach (List<FileInfo> hashGroup in hashGroups.Values)
             {
@@ -30,28 +30,52 @@ public class DuplicateDetector
         return new ScanResult(duplicateGroups, issues, files.Count, skippedFiles);
     }
 
-    private static void FilterFiles(string directoryPath, List<FileInfo> files, ref int skippedFiles)
+    private static void FilterFiles(string directoryPath, List<FileInfo> files, ref int skippedFiles, List<FileIssue> issues)
     {
         DirectoryInfo directory = new DirectoryInfo(directoryPath);
-        foreach (FileInfo f in directory.EnumerateFiles())
+        try
         {
-            if (f.Length == 0 ||
-                f.Attributes.HasFlag(FileAttributes.Hidden) ||
-                f.Attributes.HasFlag(FileAttributes.System))
+            foreach (FileInfo f in directory.EnumerateFiles())
             {
-                skippedFiles++;
+                try
+                {
+                    if (f.Length == 0 ||
+                        f.Attributes.HasFlag(FileAttributes.Hidden) ||
+                        f.Attributes.HasFlag(FileAttributes.System))
+                    {
+                        skippedFiles++;
+                    }
+                    else
+                    {
+                        files.Add(f);
+                    }
+                }
+                catch (UnauthorizedAccessException ex)
+                {
+                    issues.Add(new FileIssue(directoryPath, ex.Message));
+                }
+                catch (IOException ex)
+                {
+                    issues.Add(new FileIssue(directoryPath, ex.Message));
+                }
             }
-            else
-            {
-                files.Add(f);
-            }
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            issues.Add(new FileIssue(directoryPath, ex.Message));
+        }
+        catch (IOException ex)
+        {
+            issues.Add(new FileIssue(directoryPath, ex.Message));
         }
     }
 
-    private static Dictionary<string, List<FileInfo>> GroupByHash(IEnumerable<FileInfo> sizeGroup)
+    private static Dictionary<string, List<FileInfo>> GroupByHash(IEnumerable<FileInfo> sizeGroup, List<FileIssue> issues)
     {
         Dictionary<string, List<FileInfo>> hashGroups = new Dictionary<string, List<FileInfo>>();
-            foreach (FileInfo file in sizeGroup)
+        foreach (FileInfo file in sizeGroup)
+        {
+            try
             {
                 string hash = ComputeSha256(file.FullName);
                 if (hashGroups.ContainsKey(hash))
@@ -63,7 +87,16 @@ public class DuplicateDetector
                     hashGroups[hash] = new List<FileInfo> { file };
                 }
             }
-        
+            catch (UnauthorizedAccessException ex)
+            {
+                issues.Add(new FileIssue(file.FullName, ex.Message));
+            }
+            catch (IOException ex)
+            {
+                issues.Add(new FileIssue(file.FullName, ex.Message));
+            }
+        }
+
         return hashGroups;
     }
 
