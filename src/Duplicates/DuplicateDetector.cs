@@ -52,11 +52,11 @@ public class DuplicateDetector
                 }
                 catch (UnauthorizedAccessException ex)
                 {
-                    issues.Add(new FileIssue(directoryPath, ex.Message));
+                    issues.Add(new FileIssue(f.FullName, ex.Message));
                 }
                 catch (IOException ex)
                 {
-                    issues.Add(new FileIssue(directoryPath, ex.Message));
+                    issues.Add(new FileIssue(f.FullName, ex.Message));
                 }
             }
         }
