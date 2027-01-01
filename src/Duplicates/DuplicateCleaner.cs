@@ -2,7 +2,7 @@ namespace TidyCLI.Duplicates;
 
 public class DuplicateCleaner
 {
-    public DeleteResult Delete(IEnumerable<DuplicateGroup> groups)
+    public DeleteResult Delete(IReadOnlyList<DuplicateGroup> groups)
     {
         int deletedFilesCount = 0;
         long freedBytes = 0;
