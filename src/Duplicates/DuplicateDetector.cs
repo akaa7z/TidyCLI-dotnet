@@ -61,29 +61,29 @@ public class DuplicateDetector
         DirectoryInfo directory = new DirectoryInfo(directoryPath);
         try
         {
-            foreach (FileInfo f in directory.EnumerateFiles())
+            foreach (FileInfo file in directory.EnumerateFiles())
             {
                 // Aísla el fallo de un archivo concreto sin detener el recorrido de la carpeta (ADR 002).
                 try
                 {
-                    if (f.Length == 0 ||
-                        f.Attributes.HasFlag(FileAttributes.Hidden) ||
-                        f.Attributes.HasFlag(FileAttributes.System))
+                    if (file.Length == 0 ||
+                        file.Attributes.HasFlag(FileAttributes.Hidden) ||
+                        file.Attributes.HasFlag(FileAttributes.System))
                     {
                         skippedFiles++;
                     }
                     else
                     {
-                        files.Add(f);
+                        files.Add(file);
                     }
                 }
                 catch (UnauthorizedAccessException ex)
                 {
-                    issues.Add(new FileIssue(f.FullName, ex.Message));
+                    issues.Add(new FileIssue(file.FullName, ex.Message));
                 }
                 catch (IOException ex)
                 {
-                    issues.Add(new FileIssue(f.FullName, ex.Message));
+                    issues.Add(new FileIssue(file.FullName, ex.Message));
                 }
             }
         }
